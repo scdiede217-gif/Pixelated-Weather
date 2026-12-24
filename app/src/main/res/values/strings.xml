@@ -1339,4 +1339,7 @@
     <string name="knmi_weather_text_hail_with_sun" translatable="false">Hail with some sun</string>
     <string name="knmi_weather_text_slippery_due_to_sleet" translatable="false">Slipperiness due to sleet</string>
     <string name="knmi_weather_text_fog" translatable="false">@string/common_weather_text_fog</string>
+    <string name="pixel_weather_animation_channel">Pixel Weather animation</string>
+    <string name="pixel_weather_animation_title">Pixel Weather is animated</string>
+    <string name="pixel_weather_animation_description">Keeping the Pixel Weather home-screen scene moving.</string>
 </resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- App -->
-    <string name="app_name">Weather</string>
+    <string name="app_name">@string/brand_name</string>
     <string name="breezy_weather" translatable="false">Breezy Weather</string>
     <string name="forecast">Forecast</string>
     <string name="daily_forecast">Daily forecast</string>
@@ -563,6 +563,7 @@
     <string name="widget_text">Text</string>
     <string name="widget_trend_daily">Daily trend</string>
     <string name="widget_trend_hourly">Hourly trend</string>
+    <string name="widget_pixel_weather">Pixel Weather</string>
     <string name="widget_multi_city">Multi city</string>
     <string name="widget_material_you_forecast">Material You – Forecast</string>
     <string name="widget_material_you_current">Material You – Current</string>

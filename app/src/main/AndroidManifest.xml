@@ -324,6 +324,7 @@
                 android:value="tile" />
         </service>
 
+
         <service
             android:name=".wallpaper.MaterialLiveWallpaperService"
             android:foregroundServiceType="specialUse"
@@ -362,7 +363,6 @@
                 android:resource="@xml/widget_material_you_forecast" />
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.appwidget.action.ACTION_APPWIDGET_DISABLED" />
             </intent-filter>
         </receiver>
         <receiver
@@ -377,7 +377,6 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="android.appwidget.action.APPWIDGET_OPTIONS_CHANGED" />
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE_OPTIONS" />
-                <action android:name="android.appwidget.action.ACTION_APPWIDGET_DISABLED" />
             </intent-filter>
         </receiver>
 
@@ -390,7 +389,6 @@
                 android:resource="@xml/widget_day" />
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.appwidget.action.ACTION_APPWIDGET_DISABLED" />
             </intent-filter>
         </receiver>
 
@@ -403,7 +401,6 @@
                 android:resource="@xml/widget_week" />
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.appwidget.action.ACTION_APPWIDGET_DISABLED" />
             </intent-filter>
         </receiver>
 
@@ -416,7 +413,6 @@
                 android:resource="@xml/widget_day_week" />
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.appwidget.action.ACTION_APPWIDGET_DISABLED" />
             </intent-filter>
         </receiver>
 
@@ -429,7 +425,6 @@
                 android:resource="@xml/widget_clock_day_horizontal" />
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.appwidget.action.ACTION_APPWIDGET_DISABLED" />
             </intent-filter>
         </receiver>
 
@@ -442,7 +437,6 @@
                 android:resource="@xml/widget_clock_day_details" />
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.appwidget.action.ACTION_APPWIDGET_DISABLED" />
             </intent-filter>
         </receiver>
 
@@ -455,7 +449,6 @@
                 android:resource="@xml/widget_clock_day_vertical" />
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.appwidget.action.ACTION_APPWIDGET_DISABLED" />
             </intent-filter>
         </receiver>
 
@@ -468,7 +461,6 @@
                 android:resource="@xml/widget_clock_day_week" />
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.appwidget.action.ACTION_APPWIDGET_DISABLED" />
             </intent-filter>
         </receiver>
 
@@ -481,7 +473,6 @@
                 android:resource="@xml/widget_text" />
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.appwidget.action.ACTION_APPWIDGET_DISABLED" />
             </intent-filter>
         </receiver>
 
@@ -494,7 +485,6 @@
                 android:resource="@xml/widget_trend_daily" />
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.appwidget.action.ACTION_APPWIDGET_DISABLED" />
             </intent-filter>
         </receiver>
 
@@ -507,7 +497,18 @@
                 android:resource="@xml/widget_trend_hourly" />
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.appwidget.action.ACTION_APPWIDGET_DISABLED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".background.receiver.widget.WidgetPixelWeatherProvider"
+            android:label="@string/widget_pixel_weather"
+            android:exported="true">
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_pixel_weather" />
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
         </receiver>
 
@@ -520,7 +521,6 @@
                 android:resource="@xml/widget_multi_city" />
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.appwidget.action.ACTION_APPWIDGET_DISABLED" />
             </intent-filter>
         </receiver>
 
@@ -568,5 +568,9 @@
         </provider>
 
     </application>
+
+    <queries>
+        <package android:name="com.google.android.apps.weather" />
+    </queries>
 
 </manifest>

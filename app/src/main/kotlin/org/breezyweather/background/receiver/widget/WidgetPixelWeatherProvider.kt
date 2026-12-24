@@ -76,7 +76,6 @@ class WidgetPixelWeatherProvider : AppWidgetProvider() {
         }
     }
 
-
     override fun onAppWidgetOptionsChanged(
         context: Context,
         appWidgetManager: AppWidgetManager,

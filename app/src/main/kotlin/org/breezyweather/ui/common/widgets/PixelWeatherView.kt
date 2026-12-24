@@ -145,7 +145,17 @@ class PixelWeatherView @JvmOverloads constructor(
             }
             val center = (left + right) / 2f
             val iconY = stripTop + 10f * density
-            drawMiniIcon(canvas, center, iconY, conditionKind(hour.condition), if (index == selectedHour) 0xFF183C58.toInt() else 0xFFE6F5FA.toInt())
+            drawMiniIcon(
+                canvas,
+                center,
+                iconY,
+                conditionKind(hour.condition),
+                if (index == selectedHour) {
+                    0xFF183C58.toInt()
+                } else {
+                    0xFFE6F5FA.toInt()
+                }
+            )
             paint.color = if (index == selectedHour) 0xFF183C58.toInt() else 0xFFE6F5FA.toInt()
             paint.textAlign = Paint.Align.CENTER
             paint.textSize = 8f * density
@@ -162,9 +172,17 @@ class PixelWeatherView @JvmOverloads constructor(
         if (kind == Kind.CLEAR || kind == Kind.CLOUD || kind == Kind.RAIN || kind == Kind.SNOW || kind == Kind.FOG) {
             paint.color = if (kind == Kind.CLEAR) 0xFFFFD66B.toInt() else 0xFFE4EEF0.toInt()
             if (kind == Kind.CLEAR) {
-                for (x in -2..2) for (y in -2..2) {
-                    if (ceil(kotlin.math.abs(x.toFloat()) + kotlin.math.abs(y.toFloat())) <= 3) {
-                        canvas.drawRect(cx + x * block, cy + y * block, cx + (x + 1) * block, cy + (y + 1) * block, paint)
+                for (x in -2..2) {
+                    for (y in -2..2) {
+                        if (ceil(kotlin.math.abs(x.toFloat()) + kotlin.math.abs(y.toFloat())) <= 3) {
+                            canvas.drawRect(
+                                cx + x * block,
+                                cy + y * block,
+                                cx + (x + 1) * block,
+                                cy + (y + 1) * block,
+                                paint
+                            )
+                        }
                     }
                 }
             } else {
@@ -176,8 +194,11 @@ class PixelWeatherView @JvmOverloads constructor(
                     paint.color = if (kind == Kind.RAIN) 0xFF91D9F3.toInt() else 0xFFFFFFFF.toInt()
                     for (i in -2..2) {
                         val x = cx + i * 2.2f * block
-                        if (kind == Kind.RAIN) canvas.drawRect(x, cy + 3 * block, x + block / 2, cy + 5 * block, paint)
-                        else canvas.drawRect(x, cy + 3 * block, x + block, cy + 4 * block, paint)
+                        if (kind == Kind.RAIN) {
+                            canvas.drawRect(x, cy + 3 * block, x + block / 2, cy + 5 * block, paint)
+                        } else {
+                            canvas.drawRect(x, cy + 3 * block, x + block, cy + 4 * block, paint)
+                        }
                     }
                 }
             }
@@ -187,14 +208,26 @@ class PixelWeatherView @JvmOverloads constructor(
             canvas.drawRect(cx - 2 * block, cy - 2 * block, cx + 3 * block, cy + block, paint)
             paint.color = 0xFFFFD45C.toInt()
             val bolt = android.graphics.Path().apply {
-                moveTo(cx, cy + 2 * block); lineTo(cx - block, cy + 4 * block)
-                lineTo(cx, cy + 4 * block); lineTo(cx - block / 2, cy + 6 * block)
-                lineTo(cx + 2 * block, cy + 3 * block); lineTo(cx + block / 2, cy + 3 * block); close()
+                moveTo(cx, cy + 2 * block)
+                lineTo(cx - block, cy + 4 * block)
+                lineTo(cx, cy + 4 * block)
+                lineTo(cx - block / 2, cy + 6 * block)
+                lineTo(cx + 2 * block, cy + 3 * block)
+                lineTo(cx + block / 2, cy + 3 * block)
+                close()
             }
             canvas.drawPath(bolt, paint)
         } else {
             paint.color = 0xFFE8F0E9.toInt()
-            for (i in 0..3) canvas.drawRect(12f * density, (cy + i * 9f * density), w - 24f * density, (cy + (i * 9f + 3f) * density), paint)
+            for (i in 0..3) {
+                canvas.drawRect(
+                    12f * density,
+                    cy + i * 9f * density,
+                    w - 24f * density,
+                    cy + (i * 9f + 3f) * density,
+                    paint
+                )
+            }
         }
     }
 
@@ -210,8 +243,11 @@ class PixelWeatherView @JvmOverloads constructor(
             Kind.RAIN, Kind.SNOW, Kind.STORM -> {
                 canvas.drawRect(cx - 4 * b, cy - 2 * b, cx + 4 * b, cy + b, paint)
                 canvas.drawRect(cx - 2 * b, cy - 4 * b, cx + 2 * b, cy, paint)
-                if (kind == Kind.SNOW) canvas.drawRect(cx - b, cy + 2 * b, cx + b, cy + 4 * b, paint)
-                else canvas.drawRect(cx + b, cy + 2 * b, cx + 2 * b, cy + 5 * b, paint)
+                if (kind == Kind.SNOW) {
+                    canvas.drawRect(cx - b, cy + 2 * b, cx + b, cy + 4 * b, paint)
+                } else {
+                    canvas.drawRect(cx + b, cy + 2 * b, cx + 2 * b, cy + 5 * b, paint)
+                }
             }
         }
     }

@@ -35,7 +35,7 @@ final class Card {
     BooleanSupplier stale = () -> false;
     private final boolean clock24;
     private final boolean textless;
-    private final String temp, line, city, high, low, date, fact;
+    private final String temp, line, city, locationLabel, high, low, date, fact;
     private final float radius;
     private final Palette p;
     private final int[] cells;
@@ -45,9 +45,9 @@ final class Card {
     final List<Part> parts = new ArrayList<>();
 
     /** A card of `w` pixels across; its height follows `h`, within what the picture allows. A radius of 0 leaves the corners to the layout. */
-    Card(Context c, Day day, double hour, int bigHour, int bigMinute, boolean clock24, String temp, String line, String city, String high, String low, String date, String fact, double moon, boolean south, int w, int h, float radius, boolean textless) {
+    Card(Context c, Day day, double hour, int bigHour, int bigMinute, boolean clock24, String temp, String line, String city, String locationLabel, String high, String low, String date, String fact, double moon, boolean south, int w, int h, float radius, boolean textless) {
         this.c = c; this.day = day; this.hour = hour; this.bigHour = bigHour; this.bigMinute = bigMinute; this.clock24 = clock24; this.textless = textless;
-        this.temp = temp; this.line = line; this.city = city; this.w = w; this.radius = radius;
+        this.temp = temp; this.line = line; this.city = city; this.locationLabel = locationLabel; this.w = w; this.radius = radius;
         this.high = high; this.low = low; this.date = date; this.fact = fact;
         if (scene == null) scene = new Scene();
         if (face == null) face = Typeface.createFromFile(PixelWeatherRenderer.ensureFont(c));
@@ -238,6 +238,12 @@ final class Card {
         if (textless) {
             // Keep only the current temperature visible; all other text stays hidden.
             if (temp != null && !temp.isEmpty()) words(g, temp, 27 * cell, left, y, w - 2 * left, ink, sky);
+            if (locationLabel != null && !locationLabel.isEmpty()) {
+                float labelSize = 11.5f * cell;
+                float labelWidth = w - 40 * cell;
+                float labelX = (w - Math.min(measure(locationLabel, labelSize), labelWidth)) / 2;
+                words(g, locationLabel, labelSize, labelX, h - 22 * cell, labelWidth, ink, sky);
+            }
             return;
         }
         if (temp != null) {

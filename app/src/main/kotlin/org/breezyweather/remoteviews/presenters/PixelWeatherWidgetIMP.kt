@@ -29,7 +29,6 @@ import org.breezyweather.R
 import org.breezyweather.common.extensions.formatMeasure
 import org.breezyweather.common.extensions.getFormattedDate
 import org.breezyweather.common.extensions.getHourIn24Format
-import org.breezyweather.common.extensions.getTemperatureUnit
 import org.breezyweather.domain.settings.SettingsManager
 import org.breezyweather.remoteviews.presenters.PixelWeatherWidgetIMP.numericTemperature
 import org.breezyweather.ui.common.widgets.pixelweather.PixelWeatherRenderer
@@ -79,7 +78,7 @@ object PixelWeatherWidgetIMP {
 
         val todayKey = Date().getFormattedDate("yyyyMMdd", location, context)
         hourly.forEachIndexed { index, item ->
-            val localHour = item.date.getHourIn24Format(location ?: return@forEachIndexed, context = context)
+            val localHour = item.date.getHourIn24Format(location ?: return@forEachIndexed)
                 .toIntOrNull() ?: return@forEachIndexed
             val itemDay = item.date.getFormattedDate("yyyyMMdd", location, context)
             val dayOffset = when {
@@ -127,8 +126,7 @@ object PixelWeatherWidgetIMP {
             ?: location?.city?.takeIf { it.isNotBlank() }
             ?: context.getString(R.string.app_name)
         val selectedHour = currentHour + currentMinute / 60.0
-        val fahrenheit = temperatureUnit.toString().contains("FAHRENHEIT", ignoreCase = true) ||
-            temperatureUnit.toString().contains("FAHRENHEIT", ignoreCase = true)
+        val fahrenheit = temperatureUnit.toString().contains("FAHRENHEIT", ignoreCase = true)
 
         val bitmap = PixelWeatherRenderer.render(
             context,

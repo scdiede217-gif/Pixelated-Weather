@@ -20,7 +20,6 @@ import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.WorkerThread
@@ -31,7 +30,6 @@ import org.breezyweather.common.extensions.getFormattedDate
 import org.breezyweather.common.extensions.getHourIn24Format
 import org.breezyweather.domain.settings.SettingsManager
 import org.breezyweather.remoteviews.presenters.PixelWeatherWidgetIMP.numericTemperature
-import org.breezyweather.remoteviews.services.PixelWeatherAnimationService
 import org.breezyweather.ui.common.widgets.pixelweather.PixelWeatherRenderer
 import org.breezyweather.ui.main.MainActivity
 import org.breezyweather.unit.formatting.UnitWidth
@@ -56,10 +54,9 @@ object PixelWeatherWidgetIMP {
     ) {
         val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
         val density = context.resources.displayMetrics.density
-        val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250).coerceAtLeast(180)
-        val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 150).coerceAtLeast(110)
-        val width = (widthDp * density).toInt().coerceAtLeast(1)
-        val height = (heightDp * density).toInt().coerceAtLeast(1)
+        val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110)
+        val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+        val squareSize = (minOf(widthDp, heightDp).coerceAtLeast(110) * density).toInt().coerceAtLeast(1)
 
         val weather = location?.weather
         val hourly = weather?.nextHourlyForecast.orEmpty()
@@ -164,41 +161,15 @@ object PixelWeatherWidgetIMP {
             "",
             "",
             dateText,
-            width,
-            height
+            squareSize,
+            squareSize
         )
         views.setImageViewBitmap(R.id.widget_remote_drawable, still)
         views.setViewVisibility(R.id.widget_remote_card, View.GONE)
         views.setViewVisibility(R.id.widget_remote_progress, View.GONE)
         appWidgetManager.updateAppWidget(appWidgetId, views)
 
-        // Animation is an enhancement, never a prerequisite for rendering the widget.
-        var animationFrames: Array<Bitmap>? = null
-        try {
-            animationFrames = PixelWeatherRenderer.renderAnimationFrames(
-                context,
-                hourTemperatures,
-                hourConditions,
-                selectedHour,
-                currentHour,
-                currentMinute,
-                android.text.format.DateFormat.is24HourFormat(context),
-                fahrenheit,
-                currentTempText,
-                conditionText,
-                city,
-                locationLabel,
-                "",
-                "",
-                dateText,
-                width,
-                height
-            )
-            PixelWeatherAnimationService.start(context, animationFrames)
-        } catch (error: Exception) {
-            animationFrames?.forEach { if (!it.isRecycled) it.recycle() }
-            android.util.Log.e("PixelWeatherWidget", "Animation startup failed; keeping still widget", error)
-        }
+
     }
 
     private fun numericTemperature(value: String?): Double {

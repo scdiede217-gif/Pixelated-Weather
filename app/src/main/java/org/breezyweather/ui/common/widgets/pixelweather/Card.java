@@ -233,9 +233,13 @@ final class Card {
 
     /** The weather and its place on the left; the date and what matters now under the clock; the hours under their bars. */
     private void write(Canvas g) {
-        if (textless) return;
         float cell = w / (float) CW, left = 20 * cell, right = w - left, y = Clock.TOP * cell, small = 11.5f * cell, wide = Clock.left(bigHour, clock24) * cell - left - 6 * cell;
         int ink = one(p.Mix[3]), sky = one(p.Mix[0]);
+        if (textless) {
+            // Keep only the current temperature visible; all other text stays hidden.
+            if (temp != null && !temp.isEmpty()) words(g, temp, 27 * cell, left, y, w - 2 * left, ink, sky);
+            return;
+        }
         if (temp != null) {
             float t = left + words(g, temp, 27 * cell, left, y, wide, ink, sky) + 5 * cell;
             arrow(g, t, y + 0.6f * cell, cell, true, ink, sky);

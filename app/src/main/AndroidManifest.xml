@@ -581,4 +581,8 @@
 
     </application>
 
+    <queries>
+        <package android:name="com.google.android.apps.weather" />
+    </queries>
+
 </manifest>

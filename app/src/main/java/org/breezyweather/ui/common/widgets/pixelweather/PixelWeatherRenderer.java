@@ -2,6 +2,8 @@ package org.breezyweather.ui.common.widgets.pixelweather;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.util.Base64;
 import java.io.ByteArrayOutputStream;

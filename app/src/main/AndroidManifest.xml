@@ -512,6 +512,18 @@
         </receiver>
 
         <receiver
+            android:name=".background.receiver.widget.WidgetPixelWeatherProvider"
+            android:label="@string/widget_pixel_weather"
+            android:exported="true">
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_pixel_weather" />
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name=".background.receiver.widget.WidgetMultiCityProvider"
             android:label="@string/widget_multi_city"
             android:exported="true">

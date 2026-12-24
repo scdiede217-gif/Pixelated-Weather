@@ -1,0 +1,59 @@
+name: Pixel Weather Android Build
+
+on:
+  push:
+    branches:
+      - feature/pixel-weather
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "app/**"
+      - "data/**"
+      - "domain/**"
+      - "maps-utils/**"
+      - "ui-weather-view/**"
+      - "weather-unit/**"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle/**"
+      - "gradlew"
+      - ".github/workflows/pixel-weather-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pixel-weather-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Format and Android debug build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version-file: .github/.java-version
+          distribution: temurin
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Check formatting
+        run: ./gradlew spotlessCheck
+
+      - name: Clean
+        run: ./gradlew clean
+
+      - name: Assemble basic debug APK
+        run: ./gradlew assembleBasicDebug -Pbreezy
+        # The Breezy build flavor has redistribution restrictions; this workflow
+        # builds it for CI validation and does not publish or distribute the APK.

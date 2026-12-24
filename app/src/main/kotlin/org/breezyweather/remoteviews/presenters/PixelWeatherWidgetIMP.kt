@@ -45,6 +45,8 @@ import kotlin.math.min
  */
 object PixelWeatherWidgetIMP {
 
+    private const val PIXEL_WEATHER_PACKAGE = "com.google.android.apps.weather"
+
     @WorkerThread
     fun updateWidget(
         context: Context,
@@ -123,9 +125,13 @@ object PixelWeatherWidgetIMP {
             ?: current?.weatherCode?.id?.replace('_', ' ')?.replaceFirstChar { it.uppercase() }
             ?: "Weather"
         val dateText = Date().getFormattedDate("EEE d MMM", location, context)
-        val city = location?.customName?.takeIf { it.isNotBlank() }
-            ?: location?.city?.takeIf { it.isNotBlank() }
+        val city = location?.city?.takeIf { it.isNotBlank() }
+            ?: location?.customName?.takeIf { it.isNotBlank() }
             ?: context.getString(R.string.app_name)
+        val locationLabel = listOfNotNull(
+            location?.city?.takeIf { it.isNotBlank() },
+            location?.admin1?.takeIf { it.isNotBlank() }
+        ).distinct().joinToString(", ")
         val selectedHour = currentHour + currentMinute / 60.0
         val fahrenheit = temperatureUnit.toString().contains("FAHRENHEIT", ignoreCase = true)
 
@@ -142,6 +148,7 @@ object PixelWeatherWidgetIMP {
             currentTempText,
             conditionText,
             city,
+            locationLabel,
             "",
             "",
             dateText,
@@ -154,7 +161,8 @@ object PixelWeatherWidgetIMP {
         views.setViewVisibility(R.id.widget_remote_card, View.GONE)
         views.setViewVisibility(R.id.widget_remote_progress, View.GONE)
 
-        val launchIntent = Intent(context, MainActivity::class.java)
+        val launchIntent = context.packageManager.getLaunchIntentForPackage(PIXEL_WEATHER_PACKAGE)
+            ?: Intent(context, MainActivity::class.java)
         val pendingIntent = PendingIntent.getActivity(
             context,
             appWidgetId,

@@ -137,7 +137,20 @@ object PixelWeatherWidgetIMP {
         val fahrenheit = temperatureUnit.toString().contains("FAHRENHEIT", ignoreCase = true)
 
         val squareSize = min(width, height)
-        val animationFrames = PixelWeatherRenderer.renderAnimationFrames(
+        val views = RemoteViews(context.packageName, R.layout.widget_remote)
+        val launchIntent = context.packageManager.getLaunchIntentForPackage(PIXEL_WEATHER_PACKAGE)
+            ?: Intent(context, MainActivity::class.java)
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            appWidgetId,
+            launchIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        views.setOnClickPendingIntent(R.id.widget_remote_drawable, pendingIntent)
+
+        // Render and publish a still image first. The widget must become usable even if
+        // animation generation or foreground-service startup is rejected by Android.
+        val still = PixelWeatherRenderer.render(
             context,
             hourTemperatures,
             hourConditions,
@@ -156,23 +169,38 @@ object PixelWeatherWidgetIMP {
             squareSize,
             squareSize
         )
-
-        PixelWeatherAnimationService.start(context, animationFrames)
-        val views = RemoteViews(context.packageName, R.layout.widget_remote)
-        views.setImageViewBitmap(R.id.widget_remote_drawable, animationFrames[0])
+        views.setImageViewBitmap(R.id.widget_remote_drawable, still)
         views.setViewVisibility(R.id.widget_remote_card, View.GONE)
         views.setViewVisibility(R.id.widget_remote_progress, View.GONE)
-
-        val launchIntent = context.packageManager.getLaunchIntentForPackage(PIXEL_WEATHER_PACKAGE)
-            ?: Intent(context, MainActivity::class.java)
-        val pendingIntent = PendingIntent.getActivity(
-            context,
-            appWidgetId,
-            launchIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        views.setOnClickPendingIntent(R.id.widget_remote_drawable, pendingIntent)
         appWidgetManager.updateAppWidget(appWidgetId, views)
+
+        // Animation is an enhancement, never a prerequisite for rendering the widget.
+        var animationFrames: Array<Bitmap>? = null
+        try {
+            animationFrames = PixelWeatherRenderer.renderAnimationFrames(
+                context,
+                hourTemperatures,
+                hourConditions,
+                selectedHour,
+                currentHour,
+                currentMinute,
+                android.text.format.DateFormat.is24HourFormat(context),
+                fahrenheit,
+                currentTempText,
+                conditionText,
+                city,
+                locationLabel,
+                "",
+                "",
+                dateText,
+                squareSize,
+                squareSize
+            )
+            PixelWeatherAnimationService.start(context, animationFrames)
+        } catch (error: Exception) {
+            animationFrames?.forEach { if (!it.isRecycled) it.recycle() }
+            android.util.Log.e("PixelWeatherWidget", "Animation startup failed; keeping still widget", error)
+        }
     }
 
     private fun numericTemperature(value: String?): Double {

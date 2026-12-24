@@ -59,7 +59,7 @@ jobs:
         run: ./gradlew assembleBasicDebug
 
       - name: Upload installable debug APK
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/native-pixel-weather-widget'
         uses: actions/upload-artifact@v4
         with:
           name: PixelWeather-debug-apk

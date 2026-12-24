@@ -27,21 +27,27 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonGroup
 import org.breezyweather.R
 import org.breezyweather.common.activities.BreezyActivity
+import org.breezyweather.common.extensions.formatMeasure
+import org.breezyweather.common.extensions.getHour
 import org.breezyweather.common.extensions.getThemeColor
 import org.breezyweather.domain.settings.SettingsManager
 import org.breezyweather.ui.common.adapters.ButtonAdapter
+import org.breezyweather.ui.common.widgets.PixelWeatherHour
+import org.breezyweather.ui.common.widgets.PixelWeatherView
 import org.breezyweather.ui.common.widgets.trend.TrendLayoutManager
 import org.breezyweather.ui.common.widgets.trend.TrendRecyclerView
 import org.breezyweather.ui.main.adapters.trend.HourlyTrendAdapter
 import org.breezyweather.ui.main.widgets.TrendRecyclerViewScrollBar
 import org.breezyweather.ui.theme.ThemeManager
 import org.breezyweather.ui.theme.resource.providers.ResourceProvider
+import org.breezyweather.unit.formatting.UnitWidth
 
 class HourlyViewHolder(parent: ViewGroup) : AbstractMainCardViewHolder(
     LayoutInflater.from(parent.context).inflate(R.layout.container_main_hourly_trend_card, parent, false)
 ) {
     private val subtitle: TextView = itemView.findViewById(R.id.hourly_block_subtitle)
     private val buttonGroup: MaterialButtonGroup = itemView.findViewById(R.id.hourly_block_button_group)
+    private val pixelWeatherView: PixelWeatherView = itemView.findViewById(R.id.hourly_block_pixel_weather)
     private val trendRecyclerView: TrendRecyclerView = itemView.findViewById(R.id.hourly_block_trendRecyclerView)
     private val scrollBar: TrendRecyclerViewScrollBar = TrendRecyclerViewScrollBar()
 
@@ -69,6 +75,21 @@ class HourlyViewHolder(parent: ViewGroup) : AbstractMainCardViewHolder(
             subtitle.visibility = View.VISIBLE
             subtitle.text = weather.current?.hourlyForecast
         }
+
+        val temperatureUnit = SettingsManager.getInstance(activity).getTemperatureUnit(activity)
+        val pixelHours = weather.nextHourlyForecast.take(24).map { hourly ->
+            PixelWeatherHour(
+                time = hourly.date.getHour(location, activity),
+                temperature = hourly.temperature?.temperature?.formatMeasure(
+                    activity,
+                    temperatureUnit,
+                    unitWidth = UnitWidth.NARROW
+                ) ?: "—",
+                condition = hourly.weatherText.orEmpty()
+            )
+        }
+        pixelWeatherView.visibility = if (pixelHours.isEmpty()) View.GONE else View.VISIBLE
+        pixelWeatherView.setForecast(pixelHours)
 
         val trendAdapter = HourlyTrendAdapter(activity, trendRecyclerView).apply {
             bindData(location)

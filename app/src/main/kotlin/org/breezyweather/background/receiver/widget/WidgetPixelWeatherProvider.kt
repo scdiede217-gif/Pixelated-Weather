@@ -49,6 +49,14 @@ class WidgetPixelWeatherProvider : AppWidgetProvider() {
         appWidgetIds: IntArray,
     ) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
+        // Start the foreground service while the widget broadcast is still active.
+        // Starting it later from the IO coroutine can be rejected by Android's
+        // background foreground-service launch restrictions.
+        try {
+            PixelWeatherAnimationService.prepare(context)
+        } catch (error: Exception) {
+            android.util.Log.e("PixelWeatherWidget", "Could not prepare animation service", error)
+        }
         GlobalScope.launch(Dispatchers.IO) {
             try {
                 val location = locationRepository.getFirstLocation(withParameters = false)
@@ -66,6 +74,7 @@ class WidgetPixelWeatherProvider : AppWidgetProvider() {
                     PixelWeatherWidgetIMP.updateWidget(context, appWidgetManager, appWidgetId, weatherLocation)
                 }
             } catch (error: Exception) {
+                PixelWeatherAnimationService.stop(context)
                 android.util.Log.e("PixelWeatherWidget", "Widget update failed", error)
                 val fallback = android.widget.RemoteViews(context.packageName, org.breezyweather.R.layout.widget_remote)
                 fallback.setViewVisibility(org.breezyweather.R.id.widget_remote_card, android.view.View.VISIBLE)

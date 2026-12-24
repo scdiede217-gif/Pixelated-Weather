@@ -50,19 +50,29 @@ class WidgetPixelWeatherProvider : AppWidgetProvider() {
     ) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
         GlobalScope.launch(Dispatchers.IO) {
-            val location = locationRepository.getFirstLocation(withParameters = false)
-            val weatherLocation = location?.copy(
-                weather = weatherRepository.getWeatherByLocationId(
-                    location.formattedId,
-                    withDaily = true,
-                    withHourly = true,
-                    withMinutely = false,
-                    withAlerts = false,
-                    withNormals = false
+            try {
+                val location = locationRepository.getFirstLocation(withParameters = false)
+                val weatherLocation = location?.copy(
+                    weather = weatherRepository.getWeatherByLocationId(
+                        location.formattedId,
+                        withDaily = true,
+                        withHourly = true,
+                        withMinutely = false,
+                        withAlerts = false,
+                        withNormals = false
+                    )
                 )
-            )
-            appWidgetIds.forEach { appWidgetId ->
-                PixelWeatherWidgetIMP.updateWidget(context, appWidgetManager, appWidgetId, weatherLocation)
+                appWidgetIds.forEach { appWidgetId ->
+                    PixelWeatherWidgetIMP.updateWidget(context, appWidgetManager, appWidgetId, weatherLocation)
+                }
+            } catch (error: Exception) {
+                android.util.Log.e("PixelWeatherWidget", "Widget update failed", error)
+                val fallback = android.widget.RemoteViews(context.packageName, org.breezyweather.R.layout.widget_remote)
+                fallback.setViewVisibility(org.breezyweather.R.id.widget_remote_card, android.view.View.VISIBLE)
+                fallback.setViewVisibility(org.breezyweather.R.id.widget_remote_progress, android.view.View.GONE)
+                appWidgetIds.forEach { appWidgetId ->
+                    appWidgetManager.updateAppWidget(appWidgetId, fallback)
+                }
             }
         }
     }

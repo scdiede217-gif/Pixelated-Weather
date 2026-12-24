@@ -3,6 +3,7 @@ name: Pixel Weather Android Build
 on:
   push:
     branches:
+      - main
       - feature/pixel-weather
   pull_request:
     branches:
@@ -54,6 +55,13 @@ jobs:
         run: ./gradlew clean
 
       - name: Assemble basic debug APK
-        run: ./gradlew assembleBasicDebug -Pbreezy
-        # The Breezy build flavor has redistribution restrictions; this workflow
-        # builds it for CI validation and does not publish or distribute the APK.
+        run: ./gradlew assembleBasicDebug
+
+      - name: Upload installable debug APK
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: PixelWeather-debug-apk
+          path: app/build/outputs/apk/basic/debug/app-basic-universal-debug.apk
+          if-no-files-found: error
+          retention-days: 14

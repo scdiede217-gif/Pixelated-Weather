@@ -127,7 +127,12 @@ class PixelWeatherAnimationService : Service() {
                 currentFrames = frames
             }
             // prepare() already promoted the service while the widget broadcast was active.
-            context.startService(Intent(context, PixelWeatherAnimationService::class.java))
+            val intent = Intent(context, PixelWeatherAnimationService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
         }
 
         fun stop(context: Context) {

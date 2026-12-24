@@ -76,9 +76,6 @@ class WidgetPixelWeatherProvider : AppWidgetProvider() {
         }
     }
 
-    override fun onDisabled(context: Context) {
-        super.onDisabled(context)
-    }
 
     override fun onAppWidgetOptionsChanged(
         context: Context,

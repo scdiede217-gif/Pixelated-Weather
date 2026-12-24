@@ -21,23 +21,27 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.WorkerThread
 import breezyweather.domain.location.model.Location
 import org.breezyweather.R
-import org.breezyweather.ui.common.widgets.PixelWeatherHour
-import org.breezyweather.ui.common.widgets.PixelWeatherView
-import org.breezyweather.ui.main.MainActivity
 import org.breezyweather.common.extensions.formatMeasure
-import org.breezyweather.common.extensions.getHour
+import org.breezyweather.common.extensions.getFormattedDate
+import org.breezyweather.common.extensions.getHourIn24Format
+import org.breezyweather.common.extensions.getTemperatureUnit
 import org.breezyweather.domain.settings.SettingsManager
+import org.breezyweather.remoteviews.presenters.PixelWeatherWidgetIMP.numericTemperature
+import org.breezyweather.ui.common.widgets.pixelweather.PixelWeatherRenderer
+import org.breezyweather.ui.main.MainActivity
 import org.breezyweather.unit.formatting.UnitWidth
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 /**
- * Draws the pixel-weather forecast into a bitmap because Android home-screen
- * widgets use RemoteViews and cannot host arbitrary custom View subclasses.
+ * Adapts Breezy Weather's existing forecast to the Chatcn-derived native pixel scene.
+ * Weather is read only from Breezy Weather; this renderer has no separate forecast source.
  */
 object PixelWeatherWidgetIMP {
 
@@ -51,35 +55,99 @@ object PixelWeatherWidgetIMP {
         val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
         val density = context.resources.displayMetrics.density
         val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250).coerceAtLeast(180)
-        val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110).coerceAtLeast(100)
+        val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 150).coerceAtLeast(110)
         val width = (widthDp * density).toInt().coerceAtLeast(1)
         val height = (heightDp * density).toInt().coerceAtLeast(1)
 
-        val pixelView = PixelWeatherView(context)
-        val hourly = location?.weather?.nextHourlyForecast.orEmpty()
+        val weather = location?.weather
+        val hourly = weather?.nextHourlyForecast.orEmpty()
         val temperatureUnit = SettingsManager.getInstance(context).getTemperatureUnit(context)
-        val forecast = hourly.take(25).map { item ->
-            PixelWeatherHour(
-                time = item.date.getHour(location, context),
-                temperature = item.temperature?.temperature?.formatMeasure(
-                    context,
-                    temperatureUnit,
-                    valueWidth = UnitWidth.NARROW,
-                    unitWidth = UnitWidth.NARROW
-                )?.toString() ?: "—",
-                condition = item.weatherCode?.toString()?.substringAfterLast('.')
-                    ?.replace('_', ' ')?.lowercase().orEmpty().ifBlank { "Weather" }
-            )
+        val formattedTemperatures = hourly.map { item ->
+            item.temperature?.temperature?.formatMeasure(
+                context,
+                temperatureUnit,
+                valueWidth = UnitWidth.NARROW,
+                unitWidth = UnitWidth.NARROW
+            )?.toString() ?: "—"
         }
-        pixelView.setForecast(forecast)
-        pixelView.measure(
-            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
-        )
-        pixelView.layout(0, 0, width, height)
+        val now = Calendar.getInstance(location?.timeZone ?: java.util.TimeZone.getDefault())
+        val currentHour = now.get(Calendar.HOUR_OF_DAY)
+        val currentMinute = now.get(Calendar.MINUTE)
+        val hourTemperatures = DoubleArray(25)
+        val hourConditions = Array(25) { "fog" }
+        val populated = BooleanArray(25)
 
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        pixelView.draw(Canvas(bitmap))
+        val todayKey = Date().getFormattedDate("yyyyMMdd", location, context)
+        hourly.forEachIndexed { index, item ->
+            val localHour = item.date.getHourIn24Format(location ?: return@forEachIndexed, context = context)
+                .toIntOrNull() ?: return@forEachIndexed
+            val itemDay = item.date.getFormattedDate("yyyyMMdd", location, context)
+            val dayOffset = when {
+                itemDay == todayKey -> 0
+                itemDay > todayKey -> 1
+                else -> -1
+            }
+            val slot = dayOffset * 24 + localHour
+            if (slot in 0..24) {
+                hourTemperatures[slot] = numericTemperature(formattedTemperatures.getOrNull(index))
+                hourConditions[slot] = item.weatherCode?.id ?: "fog"
+                populated[slot] = true
+            }
+        }
+
+        // Fill unavailable past/future hours with the nearest known forecast rather than
+        // introducing artificial zero-degree values into the scene.
+        val fallbackTemp = numericTemperature(formattedTemperatures.firstOrNull())
+        val fallbackCondition = hourly.firstOrNull()?.weatherCode?.id ?: "fog"
+        var lastTemp = fallbackTemp
+        var lastCondition = fallbackCondition
+        for (i in hourTemperatures.indices) {
+            if (populated[i]) {
+                lastTemp = hourTemperatures[i]
+                lastCondition = hourConditions[i]
+            } else {
+                hourTemperatures[i] = lastTemp
+                hourConditions[i] = lastCondition
+            }
+        }
+
+        val current = weather?.current
+        val currentTempText = current?.temperature?.temperature?.formatMeasure(
+            context,
+            temperatureUnit,
+            valueWidth = UnitWidth.NARROW,
+            unitWidth = UnitWidth.NARROW
+        )?.toString() ?: formattedTemperatures.firstOrNull() ?: "—"
+        val conditionText = current?.weatherText
+            ?: hourly.firstOrNull()?.weatherText
+            ?: current?.weatherCode?.id?.replace('_', ' ')?.replaceFirstChar { it.uppercase() }
+            ?: "Weather"
+        val dateText = Date().getFormattedDate("EEE d MMM", location, context)
+        val city = location?.customName?.takeIf { it.isNotBlank() }
+            ?: location?.city?.takeIf { it.isNotBlank() }
+            ?: context.getString(R.string.app_name)
+        val selectedHour = currentHour + currentMinute / 60.0
+        val fahrenheit = temperatureUnit.toString().contains("FAHRENHEIT", ignoreCase = true) ||
+            temperatureUnit.toString().contains("FAHRENHEIT", ignoreCase = true)
+
+        val bitmap = PixelWeatherRenderer.render(
+            context,
+            hourTemperatures,
+            hourConditions,
+            selectedHour,
+            currentHour,
+            currentMinute,
+            android.text.format.DateFormat.is24HourFormat(context),
+            fahrenheit,
+            currentTempText,
+            conditionText,
+            city,
+            "",
+            "",
+            dateText,
+            width,
+            height
+        )
 
         val views = RemoteViews(context.packageName, R.layout.widget_remote)
         views.setImageViewBitmap(R.id.widget_remote_drawable, bitmap)
@@ -95,5 +163,12 @@ object PixelWeatherWidgetIMP {
         )
         views.setOnClickPendingIntent(R.id.widget_remote_drawable, pendingIntent)
         appWidgetManager.updateAppWidget(appWidgetId, views)
+    }
+
+    private fun numericTemperature(value: String?): Double {
+        val number = Regex("-?\\d+(?:[.,]\\d+)?").find(value.orEmpty())?.value
+            ?.replace(',', '.')
+            ?.toDoubleOrNull()
+        return number ?: 0.0
     }
 }

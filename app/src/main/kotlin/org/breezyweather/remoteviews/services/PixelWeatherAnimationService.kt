@@ -31,24 +31,26 @@ class PixelWeatherAnimationService : Service() {
     private var frameIndex = 0
     private val animate = object : Runnable {
         override fun run() {
-            val frames = synchronized(frameLock) { currentFrames }
-            if (frames.isNullOrEmpty()) {
-                stopSelf()
-                return
+            synchronized(frameLock) {
+                val frames = currentFrames
+                if (frames.isNullOrEmpty()) {
+                    stopSelf()
+                    return
+                }
+                val manager = AppWidgetManager.getInstance(this@PixelWeatherAnimationService)
+                val ids = manager.getAppWidgetIds(ComponentName(this@PixelWeatherAnimationService, WidgetPixelWeatherProvider::class.java))
+                if (ids.isEmpty()) {
+                    stopSelf()
+                    return
+                }
+                val frame = frames[frameIndex % frames.size]
+                ids.forEach { id ->
+                    val views = RemoteViews(packageName, R.layout.widget_remote)
+                    views.setImageViewBitmap(R.id.widget_remote_drawable, frame)
+                    manager.partiallyUpdateAppWidget(id, views)
+                }
+                frameIndex = (frameIndex + 1) % frames.size
             }
-            val manager = AppWidgetManager.getInstance(this@PixelWeatherAnimationService)
-            val ids = manager.getAppWidgetIds(ComponentName(this@PixelWeatherAnimationService, WidgetPixelWeatherProvider::class.java))
-            if (ids.isEmpty()) {
-                stopSelf()
-                return
-            }
-            val frame = frames[frameIndex % frames.size]
-            ids.forEach { id ->
-                val views = RemoteViews(packageName, R.layout.widget_remote)
-                views.setImageViewBitmap(R.id.widget_remote_drawable, frame)
-                manager.partiallyUpdateAppWidget(id, views)
-            }
-            frameIndex = (frameIndex + 1) % frames.size
             handler.postDelayed(this, FRAME_INTERVAL_MS)
         }
     }

@@ -65,7 +65,9 @@ class PixelWeatherAnimationService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         handler.removeCallbacks(animate)
-        handler.post(animate)
+        if (!currentFrames.isNullOrEmpty()) {
+            handler.post(animate)
+        }
         return START_STICKY
     }
 
@@ -108,17 +110,24 @@ class PixelWeatherAnimationService : Service() {
 
         @Volatile private var currentFrames: Array<Bitmap>? = null
 
-        fun start(context: Context, frames: Array<Bitmap>) {
-            synchronized(frameLock) {
-                currentFrames?.forEach { if (!it.isRecycled) it.recycle() }
-                currentFrames = frames
-            }
+        /** Starts the foreground service immediately from the widget broadcast. */
+        fun prepare(context: Context) {
             val intent = Intent(context, PixelWeatherAnimationService::class.java)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
             } else {
                 context.startService(intent)
             }
+        }
+
+        /** Supplies frames after background weather retrieval and rendering complete. */
+        fun start(context: Context, frames: Array<Bitmap>) {
+            synchronized(frameLock) {
+                currentFrames?.forEach { if (!it.isRecycled) it.recycle() }
+                currentFrames = frames
+            }
+            // prepare() already promoted the service while the widget broadcast was active.
+            context.startService(Intent(context, PixelWeatherAnimationService::class.java))
         }
 
         fun stop(context: Context) {

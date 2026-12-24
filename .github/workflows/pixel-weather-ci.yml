@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/pixel-weather
+      - feature/native-pixel-weather-widget
   pull_request:
     branches:
       - main

@@ -31,9 +31,9 @@ import org.breezyweather.common.extensions.getFormattedDate
 import org.breezyweather.common.extensions.getHourIn24Format
 import org.breezyweather.domain.settings.SettingsManager
 import org.breezyweather.remoteviews.presenters.PixelWeatherWidgetIMP.numericTemperature
+import org.breezyweather.remoteviews.services.PixelWeatherAnimationService
 import org.breezyweather.ui.common.widgets.pixelweather.PixelWeatherRenderer
 import org.breezyweather.ui.main.MainActivity
-import org.breezyweather.remoteviews.services.PixelWeatherAnimationService
 import org.breezyweather.unit.formatting.UnitWidth
 import java.util.Calendar
 import java.util.Date

@@ -168,8 +168,6 @@ object PixelWeatherWidgetIMP {
         views.setViewVisibility(R.id.widget_remote_card, View.GONE)
         views.setViewVisibility(R.id.widget_remote_progress, View.GONE)
         appWidgetManager.updateAppWidget(appWidgetId, views)
-
-
     }
 
     private fun numericTemperature(value: String?): Double {

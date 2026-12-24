@@ -27,6 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import org.breezyweather.remoteviews.presenters.PixelWeatherWidgetIMP
+import org.breezyweather.remoteviews.services.PixelWeatherAnimationService
 import javax.inject.Inject
 
 /**
@@ -64,6 +65,11 @@ class WidgetPixelWeatherProvider : AppWidgetProvider() {
                 PixelWeatherWidgetIMP.updateWidget(context, appWidgetManager, appWidgetId, weatherLocation)
             }
         }
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        PixelWeatherAnimationService.stop(context)
     }
 
     override fun onAppWidgetOptionsChanged(

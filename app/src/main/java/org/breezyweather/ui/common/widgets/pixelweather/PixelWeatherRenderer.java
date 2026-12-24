@@ -40,7 +40,7 @@ public final class PixelWeatherRenderer {
         double selected = Math.max(0, Math.min(23.99, hour));
         Card card = new Card(context, day, selected, clockHour, clockMinute, clock24,
                 temperatureText, conditionText, city, high, low, date, "", 0.5, false,
-                Math.max(1, width), Math.max(1, height), 0);
+                Math.max(1, width), Math.max(1, height), Math.min(width, height) * 0.075f, true);
         card.drawStill();
         return card.still;
     }

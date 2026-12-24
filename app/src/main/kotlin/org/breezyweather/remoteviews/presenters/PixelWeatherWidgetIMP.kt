@@ -33,6 +33,7 @@ import org.breezyweather.domain.settings.SettingsManager
 import org.breezyweather.remoteviews.presenters.PixelWeatherWidgetIMP.numericTemperature
 import org.breezyweather.ui.common.widgets.pixelweather.PixelWeatherRenderer
 import org.breezyweather.ui.main.MainActivity
+import org.breezyweather.remoteviews.services.PixelWeatherAnimationService
 import org.breezyweather.unit.formatting.UnitWidth
 import java.util.Calendar
 import java.util.Date
@@ -136,7 +137,7 @@ object PixelWeatherWidgetIMP {
         val fahrenheit = temperatureUnit.toString().contains("FAHRENHEIT", ignoreCase = true)
 
         val squareSize = min(width, height)
-        val bitmap = PixelWeatherRenderer.render(
+        val animationFrames = PixelWeatherRenderer.renderAnimationFrames(
             context,
             hourTemperatures,
             hourConditions,
@@ -156,8 +157,9 @@ object PixelWeatherWidgetIMP {
             squareSize
         )
 
+        PixelWeatherAnimationService.start(context, animationFrames)
         val views = RemoteViews(context.packageName, R.layout.widget_remote)
-        views.setImageViewBitmap(R.id.widget_remote_drawable, bitmap)
+        views.setImageViewBitmap(R.id.widget_remote_drawable, animationFrames[0])
         views.setViewVisibility(R.id.widget_remote_card, View.GONE)
         views.setViewVisibility(R.id.widget_remote_progress, View.GONE)
 

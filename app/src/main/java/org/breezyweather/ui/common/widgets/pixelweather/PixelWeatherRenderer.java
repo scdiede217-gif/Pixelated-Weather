@@ -14,7 +14,7 @@ import java.nio.charset.StandardCharsets;
 public final class PixelWeatherRenderer {
     private PixelWeatherRenderer() {}
 
-    public static Bitmap render(Context context, double[] temperatures, String[] conditions,
+    public static synchronized Bitmap render(Context context, double[] temperatures, String[] conditions,
             double hour, int clockHour, int clockMinute, boolean clock24, boolean fahrenheit,
             String temperatureText, String conditionText, String city, String high, String low,
             String date, int width, int height) {

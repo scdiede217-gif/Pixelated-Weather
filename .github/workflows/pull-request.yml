@@ -13,6 +13,9 @@ on:
       - "**.md"
       - "LICENSE"
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: 'ubuntu-26.04'
@@ -21,7 +24,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # GitHub's dependency review API does not support fork repositories.
       - name: Dependency review
+        if: github.repository == 'breezy-weather/breezy-weather'
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
 
       - name: Set up JDK
@@ -40,7 +45,7 @@ jobs:
         run: ./gradlew clean
 
       - name: Assemble basic flavor
-        run: ./gradlew assembleBasicDebug -Pbreezy # /!\ You’re NOT allowed to redistribute modified APKs with the breezy config enabled, see license terms
+        run: ./gradlew assembleBasicDebug -Pbreezy # /!\\ You’re NOT allowed to redistribute modified APKs with the breezy config enabled, see license terms
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

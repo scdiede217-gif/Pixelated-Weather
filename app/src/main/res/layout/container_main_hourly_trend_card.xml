@@ -46,6 +46,15 @@
             tools:text="Rain Wednesday evening"
             app:layout_constraintTop_toBottomOf="@+id/hourly_block_title" />
 
+        <org.breezyweather.ui.common.widgets.PixelWeatherView
+            android:id="@+id/hourly_block_pixel_weather"
+            android:layout_width="match_parent"
+            android:layout_height="164dp"
+            android:layout_marginHorizontal="@dimen/large_margin"
+            android:layout_marginTop="@dimen/small_margin"
+            app:layout_constraintTop_toBottomOf="@+id/hourly_block_subtitle"
+            app:layout_constraintStart_toStartOf="parent" />
+
         <com.google.android.material.button.MaterialButtonGroup
             android:id="@+id/hourly_block_button_group"
             style="@style/Widget.Material3Expressive.MaterialButtonGroup.Connected"
@@ -55,7 +64,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            app:layout_constraintTop_toBottomOf="@+id/hourly_block_subtitle"
+            app:layout_constraintTop_toBottomOf="@+id/hourly_block_pixel_weather"
             app:layout_constraintStart_toStartOf="@+id/hourly_block_title_icon" />
 
         <org.breezyweather.ui.common.widgets.trend.TrendRecyclerView

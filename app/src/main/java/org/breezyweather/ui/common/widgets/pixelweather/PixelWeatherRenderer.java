@@ -16,7 +16,7 @@ public final class PixelWeatherRenderer {
 
     public static synchronized Bitmap render(Context context, double[] temperatures, String[] conditions,
             double hour, int clockHour, int clockMinute, boolean clock24, boolean fahrenheit,
-            String temperatureText, String conditionText, String city, String high, String low,
+            String temperatureText, String conditionText, String city, String locationLabel, String high, String low,
             String date, int width, int height) {
         HourEntry[] entries = new HourEntry[25];
         for (int i = 0; i < entries.length; i++) {
@@ -39,7 +39,7 @@ public final class PixelWeatherRenderer {
         Day day = new Day(entries, Double.NaN, Double.NaN, fahrenheit);
         double selected = Math.max(0, Math.min(23.99, hour));
         Card card = new Card(context, day, selected, clockHour, clockMinute, clock24,
-                temperatureText, conditionText, city, high, low, date, "", 0.5, false,
+                temperatureText, conditionText, city, locationLabel, high, low, date, "", 0.5, false,
                 Math.max(1, width), Math.max(1, height), Math.min(width, height) * 0.075f, true);
         card.drawStill();
         return card.still;

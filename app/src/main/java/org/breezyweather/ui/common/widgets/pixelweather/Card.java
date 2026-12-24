@@ -34,6 +34,7 @@ final class Card {
     /** Says that a newer picture is asked for, so this one need not be finished. */
     BooleanSupplier stale = () -> false;
     private final boolean clock24;
+    private final boolean textless;
     private final String temp, line, city, high, low, date, fact;
     private final float radius;
     private final Palette p;
@@ -44,8 +45,8 @@ final class Card {
     final List<Part> parts = new ArrayList<>();
 
     /** A card of `w` pixels across; its height follows `h`, within what the picture allows. A radius of 0 leaves the corners to the layout. */
-    Card(Context c, Day day, double hour, int bigHour, int bigMinute, boolean clock24, String temp, String line, String city, String high, String low, String date, String fact, double moon, boolean south, int w, int h, float radius) {
-        this.c = c; this.day = day; this.hour = hour; this.bigHour = bigHour; this.bigMinute = bigMinute; this.clock24 = clock24;
+    Card(Context c, Day day, double hour, int bigHour, int bigMinute, boolean clock24, String temp, String line, String city, String high, String low, String date, String fact, double moon, boolean south, int w, int h, float radius, boolean textless) {
+        this.c = c; this.day = day; this.hour = hour; this.bigHour = bigHour; this.bigMinute = bigMinute; this.clock24 = clock24; this.textless = textless;
         this.temp = temp; this.line = line; this.city = city; this.w = w; this.radius = radius;
         this.high = high; this.low = low; this.date = date; this.fact = fact;
         if (scene == null) scene = new Scene();
@@ -175,8 +176,10 @@ final class Card {
     private void render(double t, boolean quiet) {
         scene.Quiet = quiet;
         scene.Render(day, p, hour, t, t, 0, false, Clock.left(bigHour, clock24));
-        Clock.draw(scene.Idx, bigHour, bigMinute, clock24);
-        if (large) Overlay.Strip(scene.Idx, day, hour, 0, 1e9, temp == null);
+        if (!textless) {
+            Clock.draw(scene.Idx, bigHour, bigMinute, clock24);
+            if (large) Overlay.Strip(scene.Idx, day, hour, 0, 1e9, temp == null);
+        }
     }
     private void ink(double t, boolean quiet) {
         scene.Loop = wet || radius > 0 ? 1.2 : 2.4;
@@ -230,6 +233,7 @@ final class Card {
 
     /** The weather and its place on the left; the date and what matters now under the clock; the hours under their bars. */
     private void write(Canvas g) {
+        if (textless) return;
         float cell = w / (float) CW, left = 20 * cell, right = w - left, y = Clock.TOP * cell, small = 11.5f * cell, wide = Clock.left(bigHour, clock24) * cell - left - 6 * cell;
         int ink = one(p.Mix[3]), sky = one(p.Mix[0]);
         if (temp != null) {

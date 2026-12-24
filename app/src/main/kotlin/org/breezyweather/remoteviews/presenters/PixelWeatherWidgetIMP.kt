@@ -34,7 +34,6 @@ import org.breezyweather.common.extensions.formatMeasure
 import org.breezyweather.common.extensions.getHour
 import org.breezyweather.domain.settings.SettingsManager
 import org.breezyweather.unit.formatting.UnitWidth
-import kotlin.math.max
 
 /**
  * Draws the pixel-weather forecast into a bitmap because Android home-screen

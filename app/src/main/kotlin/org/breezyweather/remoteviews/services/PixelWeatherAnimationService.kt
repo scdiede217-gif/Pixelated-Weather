@@ -105,6 +105,7 @@ class PixelWeatherAnimationService : Service() {
         private const val NOTIFICATION_ID = 7302
         private const val FRAME_INTERVAL_MS = 100L
         private val frameLock = Any()
+
         @Volatile private var currentFrames: Array<Bitmap>? = null
 
         fun start(context: Context, frames: Array<Bitmap>) {

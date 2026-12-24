@@ -38,7 +38,6 @@ import org.breezyweather.unit.formatting.UnitWidth
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import kotlin.math.min
 
 /**
  * Adapts Breezy Weather's existing forecast to the Chatcn-derived native pixel scene.
@@ -136,7 +135,6 @@ object PixelWeatherWidgetIMP {
         val selectedHour = currentHour + currentMinute / 60.0
         val fahrenheit = temperatureUnit.toString().contains("FAHRENHEIT", ignoreCase = true)
 
-        val squareSize = min(width, height)
         val views = RemoteViews(context.packageName, R.layout.widget_remote)
         val launchIntent = context.packageManager.getLaunchIntentForPackage(PIXEL_WEATHER_PACKAGE)
             ?: Intent(context, MainActivity::class.java)
@@ -166,8 +164,8 @@ object PixelWeatherWidgetIMP {
             "",
             "",
             dateText,
-            squareSize,
-            squareSize
+            width,
+            height
         )
         views.setImageViewBitmap(R.id.widget_remote_drawable, still)
         views.setViewVisibility(R.id.widget_remote_card, View.GONE)
@@ -193,8 +191,8 @@ object PixelWeatherWidgetIMP {
                 "",
                 "",
                 dateText,
-                squareSize,
-                squareSize
+                width,
+                height
             )
             PixelWeatherAnimationService.start(context, animationFrames)
         } catch (error: Exception) {

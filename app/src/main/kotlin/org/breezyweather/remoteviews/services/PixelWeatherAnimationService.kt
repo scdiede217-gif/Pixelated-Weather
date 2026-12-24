@@ -38,7 +38,9 @@ class PixelWeatherAnimationService : Service() {
                     return
                 }
                 val manager = AppWidgetManager.getInstance(this@PixelWeatherAnimationService)
-                val ids = manager.getAppWidgetIds(ComponentName(this@PixelWeatherAnimationService, WidgetPixelWeatherProvider::class.java))
+                val ids = manager.getAppWidgetIds(
+                    ComponentName(this@PixelWeatherAnimationService, WidgetPixelWeatherProvider::class.java)
+                )
                 if (ids.isEmpty()) {
                     stopSelf()
                     return
@@ -111,8 +113,11 @@ class PixelWeatherAnimationService : Service() {
                 currentFrames = frames
             }
             val intent = Intent(context, PixelWeatherAnimationService::class.java)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent)
-            else context.startService(intent)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
         }
 
         fun stop(context: Context) {

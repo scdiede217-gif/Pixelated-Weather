@@ -99,6 +99,12 @@ public final class PixelWeatherRenderer {
             }
             frames[frame] = composed;
         }
+        if (card.still != null && !card.still.isRecycled()) card.still.recycle();
+        for (Card.Part part : card.parts) {
+            for (Bitmap partFrame : part.frames) {
+                if (partFrame != null && !partFrame.isRecycled()) partFrame.recycle();
+            }
+        }
         return frames;
     }
 
